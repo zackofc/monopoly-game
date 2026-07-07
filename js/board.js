@@ -91,7 +91,7 @@ class BoardRenderer {
     const cornerClass = tile.id === 0 ? 'corner-go' :
                         tile.id === 10 ? 'corner-jail' :
                         tile.id === 20 ? 'corner-vacation' : 'corner-gotojail';
-    
+
     let inner = '';
     if (tile.id === 0) {
       inner = `
@@ -128,7 +128,7 @@ class BoardRenderer {
   _renderPropertyTile(tile, side) {
     const groupColor = COLOR_GROUPS[tile.group]?.color || '#666';
     const isVertical = (side === 'left' || side === 'right');
-    
+
     return `
       <div class="tile-color-bar" style="background: ${groupColor}"></div>
       <div class="tile-content">
@@ -343,7 +343,7 @@ class BoardRenderer {
 
     const steps = [];
     let current = fromPos;
-    
+
     if (toPos > fromPos) {
       for (let i = fromPos + 1; i <= toPos; i++) steps.push(i);
     } else if (toPos < fromPos) {

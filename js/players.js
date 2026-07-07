@@ -140,7 +140,7 @@ class PlayerManager {
       this.currentPlayerIndex = (this.currentPlayerIndex + 1) % this.players.length;
       attempts++;
     } while (this.players[this.currentPlayerIndex].isBankrupt && attempts < this.players.length);
-    
+
     return this.getCurrentPlayer();
   }
 

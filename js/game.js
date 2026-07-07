@@ -60,7 +60,7 @@ class MonopolyGame {
     }
 
     this.setupNetwork();
-    
+
     if (!initialState) {
        this.startTurn();
     } else {
@@ -68,7 +68,7 @@ class MonopolyGame {
        this.ui.updatePlayerPanel(this.playerManager.players, this.playerManager.currentPlayerIndex);
        this.board.updateTokens(this.playerManager.players);
        this.board.render('board-container'); // Re-render to show houses
-       
+
        const cp = this.playerManager.getCurrentPlayer();
        if (cp.id === window.network.playerId || cp.isBot) {
          this.startTurn(); // Resume loop if it's our turn
@@ -104,7 +104,7 @@ class MonopolyGame {
   setState(state) {
     this.playerManager.players = state.players.map(p => Object.assign(new Player(p.id, p.name, p.isBot), p));
     this.playerManager.currentPlayerIndex = state.currentPlayerIndex;
-    
+
     state.tiles.forEach((t, i) => {
        BOARD_TILES[i].houses = t.houses;
        BOARD_TILES[i].mortgaged = t.mortgaged;
@@ -122,7 +122,7 @@ class MonopolyGame {
     this.ui.updateTurnIndicator(player);
     this.ui.updatePlayerPanel(this.playerManager.players, player.id);
     this.ui.updateBottomHud(player);
-    
+
     // Disable buttons if online and not our turn
     const isOurTurn = !this.isOnline || (window.network.playerId === player.id);
     document.getElementById('roll-dice-btn').disabled = !isOurTurn || player.isBot;
@@ -141,13 +141,13 @@ class MonopolyGame {
   onRollDice() {
     const player = this.playerManager.getCurrentPlayer();
     if (this.turnInProgress || player.isBot) return;
-    
+
     const isOurTurn = !this.isOnline || (window.network.playerId === player.id);
     if (!isOurTurn) return;
 
     this.turnInProgress = true;
     const { die1, die2 } = this.rollDice();
-    
+
     if (this.isOnline) {
       window.network.sendAction('ROLL', { die1, die2 }, this.getState());
     }
@@ -326,7 +326,7 @@ class MonopolyGame {
       this.ai.decidePurchase(player, tile, this);
       return;
     }
-    
+
     if (!isOurTurn) {
       this.ui.showCenterMessage(`Waiting for ${player.name} to decide...`);
       return; // Remote player handles their own purchase UI

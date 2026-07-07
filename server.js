@@ -24,7 +24,7 @@ const MIME_TYPES = {
 const server = http.createServer((req, res) => {
   const pathname = req.url.split('?')[0];
   let filePath = path.join(__dirname, pathname === '/' ? 'index.html' : pathname);
-  
+
   // Security: prevent directory traversal
   if (!filePath.startsWith(__dirname)) {
     res.writeHead(403);
@@ -134,18 +134,18 @@ wss.on('connection', (ws) => {
           ws.send(JSON.stringify({ type: 'ERROR', message: 'Room not found' }));
           return;
         }
-        
+
         const room = rooms[roomId];
         let pIndex = room.players.findIndex(p => p.name === payload.name);
-        
+
         if (pIndex !== -1) {
           // Reconnect
           room.players[pIndex].ws = ws;
           currentPlayerId = room.players[pIndex].id;
           currentRoomId = roomId;
-          
-          ws.send(JSON.stringify({ 
-            type: 'REJOIN_SUCCESS', 
+
+          ws.send(JSON.stringify({
+            type: 'REJOIN_SUCCESS',
             gameState: room.gameState,
             players: room.players.map(p => ({ id: p.id, name: p.name, emoji: p.emoji, tokenColor: p.tokenColor, color: p.color }))
           }));
@@ -155,18 +155,18 @@ wss.on('connection', (ws) => {
              ws.send(JSON.stringify({ type: 'ERROR', message: 'Game already in progress. Use exact name to reconnect.' }));
              return;
           }
-          
+
           const newPlayerId = room.players.length;
           room.players.push({ ws, id: newPlayerId, name: payload.name, ...payload.config });
           currentPlayerId = newPlayerId;
           currentRoomId = roomId;
 
           // Tell everyone in room about new player
-          broadcastToRoom(roomId, { 
-            type: 'PLAYER_JOINED', 
+          broadcastToRoom(roomId, {
+            type: 'PLAYER_JOINED',
             players: room.players.map(p => ({ id: p.id, name: p.name, emoji: p.emoji, tokenColor: p.tokenColor, color: p.color }))
           });
-          
+
           ws.send(JSON.stringify({ type: 'JOIN_SUCCESS', roomId, playerId: newPlayerId }));
         }
         break;
@@ -188,7 +188,7 @@ wss.on('connection', (ws) => {
           }
         }
         break;
-        
+
       case 'SYNC_STATE':
         if (rooms[roomId]) {
           rooms[roomId].gameState = payload.gameState;
@@ -212,8 +212,8 @@ wss.on('connection', (ws) => {
             }
             rooms[roomId].players = rooms[roomId].players.filter(p => p.id !== playerIdToKick);
             rooms[roomId].players.forEach((p, idx) => p.id = idx);
-            broadcastToRoom(roomId, { 
-              type: 'PLAYER_JOINED', 
+            broadcastToRoom(roomId, {
+              type: 'PLAYER_JOINED',
               players: rooms[roomId].players.map(p => ({ id: p.id, name: p.name, emoji: p.emoji, tokenColor: p.tokenColor, color: p.color }))
             });
           }
@@ -238,8 +238,8 @@ wss.on('connection', (ws) => {
         } else {
           room.players = room.players.filter(p => p.id !== currentPlayerId);
           room.players.forEach((p, idx) => p.id = idx);
-          broadcastToRoom(currentRoomId, { 
-            type: 'PLAYER_JOINED', 
+          broadcastToRoom(currentRoomId, {
+            type: 'PLAYER_JOINED',
             players: room.players.map(p => ({ id: p.id, name: p.name, emoji: p.emoji, tokenColor: p.tokenColor, color: p.color }))
           });
         }

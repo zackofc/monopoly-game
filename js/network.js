@@ -14,7 +14,7 @@ class NetworkManager {
     }
     const protocol = window.location.protocol === 'https:' ? 'wss://' : 'ws://';
     this.ws = new WebSocket(protocol + window.location.host);
-    
+
     this.ws.onopen = () => {
       console.log('Connected to server');
       if (onConnect) onConnect();
@@ -36,7 +36,7 @@ class NetworkManager {
 
   handleMessage(data) {
     const { type, payload } = data;
-    
+
     if (type === 'ROOM_CREATED') {
       this.roomId = data.roomId;
     } else if (type === 'JOIN_SUCCESS') {

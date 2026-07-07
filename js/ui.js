@@ -12,22 +12,22 @@ class UIController {
     setTimeout(() => {
       const input = document.getElementById('chat-input');
       const sendBtn = document.getElementById('chat-send-btn');
-      
+
       if (!input || !sendBtn) return;
-      
+
       const sendMessage = () => {
         const text = input.value.trim();
         if (!text) return;
 
-        const isOnline = window.network && window.network.ws && 
-                         window.network.ws.readyState === WebSocket.OPEN && 
+        const isOnline = window.network && window.network.ws &&
+                         window.network.ws.readyState === WebSocket.OPEN &&
                          window.network.playerId !== null;
 
         if (isOnline) {
           // Online mode: Send to server
           let name = "Player";
           let color = "#2196F3";
-          
+
           if (window.network.players) {
             const me = window.network.players.find(p => p.id === window.network.playerId);
             if (me) {
@@ -49,7 +49,7 @@ class UIController {
               color = cp.color;
             }
           }
-          
+
           this.addChatMessage(name, text, color);
           input.value = '';
         }
@@ -74,7 +74,7 @@ class UIController {
       const btnBoard = document.getElementById('btn-nav-board');
       const btnPlayers = document.getElementById('btn-nav-players');
       const btnChat = document.getElementById('btn-nav-chat');
-      
+
       if (!gameScreen || !btnBoard || !btnPlayers || !btnChat) return;
 
       // Set default class
@@ -86,7 +86,7 @@ class UIController {
 
         [btnBoard, btnPlayers, btnChat].forEach(btn => btn.classList.remove('active'));
         activeBtn.classList.add('active');
-        
+
         window.scrollTo(0, 0);
       };
 
@@ -99,11 +99,11 @@ class UIController {
   addChatMessage(author, text, color) {
     const container = document.getElementById('chat-messages');
     if (!container) return;
-    
+
     const msg = document.createElement('div');
     msg.className = 'chat-message';
     msg.innerHTML = `<span class="chat-author" style="color: ${color}">${author}:</span> <span class="chat-text">${text}</span>`;
-    
+
     container.appendChild(msg);
     container.scrollTop = container.scrollHeight;
   }
@@ -165,7 +165,7 @@ class UIController {
 
   _getPropertyIcons(player) {
     if (player.properties.length === 0) return '';
-    
+
     const groups = {};
     player.properties.forEach(id => {
       const tile = BOARD_TILES[id];
@@ -260,7 +260,7 @@ class UIController {
     const groupColor = tile.group ? COLOR_GROUPS[tile.group]?.color : '#666';
     const playerMoney = typeof player === 'object' ? player.money : player;
     const canAfford = typeof player === 'object' ? player.canAfford(tile.price) : (player >= tile.price);
-    
+
     let rentTable = '';
     if (tile.type === 'property') {
       rentTable = `
@@ -441,7 +441,7 @@ class UIController {
               <div class="build-prop-name">${tile.flag || ''} ${tile.name}</div>
               <div class="build-prop-houses">${houses === 5 ? '🏨 Hotel' : '🏠'.repeat(houses) || 'No houses'}</div>
             </div>
-            <button class="btn btn-build-house" data-tile-id="${tile.id}" 
+            <button class="btn btn-build-house" data-tile-id="${tile.id}"
               ${maxed || !canAfford ? 'disabled' : ''}>
               ${maxed ? 'Maxed' : `Build $${cost}`}
             </button>
@@ -487,8 +487,8 @@ class UIController {
     notif.className = 'rent-notification';
     notif.innerHTML = `
       <div class="rent-notif-content">
-        <span style="color:${payer.lightColor}">${payer.name}</span> 
-        paid <strong>$${amount}</strong> rent to 
+        <span style="color:${payer.lightColor}">${payer.name}</span>
+        paid <strong>$${amount}</strong> rent to
         <span style="color:${owner.lightColor}">${owner.name}</span>
         <div class="rent-notif-property">for ${propertyName}</div>
       </div>

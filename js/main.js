@@ -14,7 +14,7 @@ class MonopolyApp {
     this.setupLobby();
     this.setupParticles();
     this.checkAutoJoin();
-    
+
     // Proactively connect to WebSocket server in the background to eliminate initial button lag
     window.network.connect();
   }
@@ -28,7 +28,7 @@ class MonopolyApp {
       host: document.getElementById('btn-mode-host'),
       join: document.getElementById('btn-mode-join')
     };
-    
+
     let selectedCount = 2;
     let mode = 'local'; // local, host, join
 
@@ -39,12 +39,12 @@ class MonopolyApp {
         Object.values(modeBtns).forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
         mode = key;
-        
+
         const countSection = document.getElementById('lobby-player-count');
         const inputsSection = document.getElementById('player-inputs').parentElement;
         const codeSection = document.getElementById('lobby-room-code-section');
         const hostInfo = document.getElementById('lobby-host-info');
-        
+
         if (mode === 'local') {
           countSection.style.display = 'block';
           inputsSection.style.display = 'block';
@@ -62,7 +62,7 @@ class MonopolyApp {
           joinBtn.style.display = 'none';
           startBtn.textContent = '🔌 Create Online Game';
           this.updatePlayerInputs(1); // Host is player 1
-          
+
           if (!window.network.ws) {
              window.network.connect();
           }
@@ -74,7 +74,7 @@ class MonopolyApp {
           startBtn.style.display = 'none';
           joinBtn.style.display = 'block';
           this.updatePlayerInputs(1); // Just need 1 name
-          
+
           if (!window.network.ws) {
              window.network.connect();
           }
@@ -95,7 +95,7 @@ class MonopolyApp {
 
     // Initialize with 2 players local
     this.updatePlayerInputs(2);
-    
+
     // Network Events
     window.network.on('ROOM_CREATED', (data) => {
       document.getElementById('host-room-code').textContent = data.roomId;
@@ -104,7 +104,7 @@ class MonopolyApp {
       const config = this.getPlayerConfigs(1)[0];
       window.network.joinRoom(data.roomId, config.name, config);
     });
-    
+
     window.network.on('JOIN_SUCCESS', (data) => {
       if (mode === 'join') {
         joinBtn.textContent = 'Waiting for host to start...';
@@ -130,7 +130,7 @@ class MonopolyApp {
     window.network.on('REJOIN_SUCCESS', (data) => {
        this.launchGame(data.players, data.gameState, mode !== 'local');
     });
-    
+
     window.network.on('GAME_STARTED', (data) => {
       if (mode === 'join') {
         this.launchGame(window.network.players, data.gameState, true);
@@ -179,7 +179,7 @@ class MonopolyApp {
         }
       }
     });
-    
+
     // Join room button
     joinBtn.addEventListener('click', () => {
       const code = document.getElementById('room-code-input').value.trim().toUpperCase();
@@ -198,7 +198,7 @@ class MonopolyApp {
 
     this.game = new MonopolyGame(isOnline);
     window.game = this.game;
-    
+
     // Format configs if coming from network
     const formattedConfigs = configs.map((c, i) => ({
        name: c.name,
@@ -223,7 +223,7 @@ class MonopolyApp {
         <div class="player-input-avatar" style="background: ${config.color}">
           <span>${config.emoji}</span>
         </div>
-        <input type="text" class="player-name-input" id="player-name-${i}" 
+        <input type="text" class="player-name-input" id="player-name-${i}"
           placeholder="Player ${i + 1}" maxlength="15" value="${i === 0 ? '' : ''}">
         <label class="bot-toggle" title="Make this player a bot">
           <input type="checkbox" class="bot-checkbox" id="bot-${i}" ${i >= 2 ? 'checked' : ''}>
@@ -337,7 +337,7 @@ class MonopolyApp {
         if (roomInput) {
           roomInput.value = roomCode.toUpperCase();
         }
-        
+
         const nameInput = document.getElementById('player-name-0');
         if (nameInput) {
           nameInput.focus();
@@ -401,7 +401,7 @@ class MonopolyApp {
         kickBtn.style.fontWeight = 'bold';
         kickBtn.style.cursor = 'pointer';
         kickBtn.style.transition = 'all 0.2s';
-        
+
         kickBtn.addEventListener('mouseover', () => {
           kickBtn.style.background = '#F44336';
           kickBtn.style.color = '#fff';
