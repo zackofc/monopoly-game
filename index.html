@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Play Monopoly online — a premium board game experience with stunning visuals, AI bots, and full Monopoly rules.">
+  <title>Monopoly Online — Premium Board Game</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎲</text></svg>">
+</head>
+<body>
+  <!-- ========== LOBBY SCREEN ========== -->
+  <div id="lobby-screen">
+    <canvas id="particles-canvas"></canvas>
+    <div class="lobby-container">
+      <div class="lobby-header">
+        <div class="lobby-logo">MONOPOLY</div>
+        <div class="lobby-subtitle">Online Board Game</div>
+      </div>
+
+      <div class="lobby-section" id="lobby-mode-selection">
+        <div class="lobby-section-title">Play Mode</div>
+        <div class="player-count-selector">
+          <button class="player-count-btn active" id="btn-mode-local">Local Game</button>
+          <button class="player-count-btn" id="btn-mode-host">Host Online</button>
+          <button class="player-count-btn" id="btn-mode-join">Join Online</button>
+        </div>
+      </div>
+
+      <div class="lobby-section" id="lobby-player-count">
+        <div class="lobby-section-title">Number of Players</div>
+        <div class="player-count-selector">
+          <button class="player-count-btn active" data-count="2">2</button>
+          <button class="player-count-btn" data-count="3">3</button>
+          <button class="player-count-btn" data-count="4">4</button>
+          <button class="player-count-btn" data-count="5">5</button>
+          <button class="player-count-btn" data-count="6">6</button>
+          <button class="player-count-btn" data-count="7">7</button>
+          <button class="player-count-btn" data-count="8">8</button>
+        </div>
+      </div>
+
+      <div class="lobby-section">
+        <div class="lobby-section-title">Players</div>
+        <div id="player-inputs"></div>
+      </div>
+
+      <div class="lobby-section" id="lobby-room-code-section" style="display: none;">
+        <div class="lobby-section-title">Room Code</div>
+        <input type="text" class="player-name-input" id="room-code-input" placeholder="Enter 5-letter code" style="padding: 12px; background: var(--bg-tile); border: 1px solid var(--border-subtle); width: 100%; border-radius: 4px; text-transform: uppercase;">
+      </div>
+
+      <div class="lobby-section" id="lobby-host-info" style="display: none;">
+        <div class="lobby-section-title">Your Room Code</div>
+        <div id="host-room-code" style="font-size: 24px; font-weight: bold; text-align: center; letter-spacing: 4px; color: var(--accent-gold);">----</div>
+        <button class="player-count-btn" id="btn-copy-invite" style="margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px;">
+          📋 Copy Invite Link
+        </button>
+      </div>
+
+      <div class="lobby-section" id="lobby-waiting-players-section" style="display: none;">
+        <div class="lobby-section-title" id="waiting-title">Connected Players (0)</div>
+        <div id="lobby-waiting-players-list" style="display: flex; flex-direction: column; gap: 8px; background: rgba(0,0,0,0.2); padding: 12px; border-radius: 8px; border: 1px solid var(--border-subtle); max-height: 150px; overflow-y: auto;">
+          <!-- Connected players list will populate here -->
+        </div>
+      </div>
+
+      <button class="start-game-btn" id="start-game-btn">
+        🎲 Start Game
+      </button>
+      <button class="start-game-btn" id="join-room-btn" style="display: none;">
+        🔌 Join Room
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== GAME SCREEN ========== -->
+  <div id="game-screen">
+    <div class="game-layout">
+      <!-- Board area -->
+      <div class="board-wrapper">
+        <div id="board-container"></div>
+
+        <!-- Bottom bar: actions + property hud -->
+        <div class="bottom-bar">
+          <div class="game-actions">
+            <button class="roll-dice-btn" id="roll-dice-btn">
+              🎲 Roll Dice
+            </button>
+            <button class="build-btn" id="build-btn">
+              🏗️ Build
+            </button>
+          </div>
+          <div id="bottom-hud"></div>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <aside class="sidebar">
+        <div class="sidebar-header" style="cursor: pointer;" ondblclick="const p = document.getElementById('dev-cheat-panel'); p.style.display = p.style.display === 'none' ? 'block' : 'none';">
+          <span class="sidebar-logo">🎩</span>
+          <span class="sidebar-title">MONOPOLY</span>
+        </div>
+
+        <div id="dev-cheat-panel" style="display: none; padding: 12px; background: rgba(255, 255, 255, 0.05); border: 1px dashed var(--accent-gold); margin: 8px 16px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
+          <div style="font-size: 11px; font-weight: bold; color: var(--accent-gold); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; text-transform: uppercase; letter-spacing: 1px;">
+            <span>🎩 Dev Force Roll</span>
+            <span style="cursor: pointer; opacity: 0.6; font-size: 12px;" onclick="document.getElementById('dev-cheat-panel').style.display='none'">✕</span>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 12px;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; color: #ccc;">
+              <input type="checkbox" id="cheat-force-roll" style="cursor: pointer;"> Enable Force
+            </label>
+            <div style="display: flex; gap: 4px; align-items: center;">
+              <select id="cheat-die-1" style="background: #222; color: #fff; border: 1px solid #444; border-radius: 4px; padding: 2px 6px; font-weight: bold; cursor: pointer;">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              </select>
+              <span style="color: #666;">+</span>
+              <select id="cheat-die-2" style="background: #222; color: #fff; border: 1px solid #444; border-radius: 4px; padding: 2px 6px; font-weight: bold; cursor: pointer;">
+                <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="player-list"></div>
+
+        <div class="chat-container">
+          <div class="chat-messages" id="chat-messages">
+            <!-- Messages go here -->
+          </div>
+          <div class="chat-input-wrapper">
+            <input type="text" id="chat-input" placeholder="Type a message..." maxlength="100">
+            <button id="chat-send-btn">Send</button>
+          </div>
+        </div>
+
+        <div class="sidebar-actions">
+          <button class="sidebar-btn" id="btn-votekick">
+            👋 Votekick
+          </button>
+          <button class="sidebar-btn btn-bankrupt" id="btn-declare-bankrupt">
+            ▶ Bankrupt
+          </button>
+        </div>
+
+        <div class="trades-btn">
+          <button id="btn-trades">Trades</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Mobile Navigation Tab Bar -->
+    <div class="mobile-nav-bar" id="mobile-nav-bar">
+      <button class="mobile-nav-btn active" id="btn-nav-board">
+        <span class="nav-icon">🗺️</span>
+        <span class="nav-text">Board</span>
+      </button>
+      <button class="mobile-nav-btn" id="btn-nav-players">
+        <span class="nav-icon">👥</span>
+        <span class="nav-text">Players</span>
+      </button>
+      <button class="mobile-nav-btn" id="btn-nav-chat">
+        <span class="nav-icon">💬</span>
+        <span class="nav-text">Chat</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== GAME OVER SCREEN ========== -->
+  <div id="game-over-screen"></div>
+
+  <!-- ========== MODAL OVERLAY ========== -->
+  <div id="modal-overlay">
+    <div id="modal-content"></div>
+  </div>
+
+  <!-- Scripts (order matters: data → network → core → ui → engine → main) -->
+  <script src="js/properties.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/network.js"></script>
+  <script src="js/players.js"></script>
+  <script src="js/board.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: monopoly-online
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
